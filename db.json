@@ -1,0 +1,344 @@
+{
+  "movies": [
+    {
+      "id": 1,
+      "filename": "Avatar_Fire_and_Ash_480P.mp4",
+      "title": "Avatar: Fire and Ash",
+      "year": 2025,
+      "genre": ["Action", "Adventure", "Sci-Fi"],
+      "rating": 7.5,
+      "duration": 162,
+      "description": "The continuation of the Avatar saga.",
+      "poster": null
+    },
+    {
+      "id": 2,
+      "filename": "Avatar_The_Way_of_Water_360P.mp4",
+      "title": "Avatar: The Way of Water",
+      "year": 2022,
+      "genre": ["Action", "Adventure", "Fantasy"],
+      "rating": 7.6,
+      "duration": 192,
+      "description": "Jake Sully lives with his newfound family formed on the extrasolar moon Pandora.",
+      "poster": null
+    },
+    {
+      "id": 3,
+      "filename": "Divergent_720P.mp4",
+      "title": "Divergent",
+      "year": 2014,
+      "genre": ["Action", "Adventure", "Sci-Fi"],
+      "rating": 6.6,
+      "duration": 139,
+      "description": "In a world divided by factions based on virtues, Tris learns she's Divergent.",
+      "poster": null
+    },
+    {
+      "id": 4,
+      "filename": "Eternals_480P.mp4",
+      "title": "Eternals",
+      "year": 2021,
+      "genre": ["Action", "Adventure", "Fantasy"],
+      "rating": 6.3,
+      "duration": 156,
+      "description": "The Eternals, a race of immortal beings, emerge from hiding to protect Earth.",
+      "poster": null
+    },
+    {
+      "id": 5,
+      "filename": "Gods_of_Egypt_480P.mp4",
+      "title": "Gods of Egypt",
+      "year": 2016,
+      "genre": ["Action", "Adventure", "Fantasy"],
+      "rating": 5.4,
+      "duration": 127,
+      "description": "Mortal hero Bek teams with the god Horus to save Egypt.",
+      "poster": null
+    },
+    {
+      "id": 6,
+      "filename": "Central_Intelligence_480P.mp4",
+      "title": "Central Intelligence",
+      "year": 2016,
+      "genre": ["Action", "Comedy"],
+      "rating": 6.3,
+      "duration": 107,
+      "description": "A mild-mannered accountant is reunited with his old high school friend, now a CIA agent.",
+      "poster": null
+    },
+    {
+      "id": 7,
+      "filename": "Jurassic_World_Fallen_Kingdom_480P.mp4",
+      "title": "Jurassic World: Fallen Kingdom",
+      "year": 2018,
+      "genre": ["Action", "Adventure", "Sci-Fi"],
+      "rating": 6.1,
+      "duration": 128,
+      "description": "Owen and Claire return to Isla Nublar to save the remaining dinosaurs.",
+      "poster": null
+    },
+    {
+      "id": 8,
+      "filename": "Star_Wars_Episode_V_-_The_Empire_Strikes_Back_480P.mp4",
+      "title": "Star Wars: Episode V - The Empire Strikes Back",
+      "year": 1980,
+      "genre": ["Action", "Adventure", "Fantasy"],
+      "rating": 8.7,
+      "duration": 124,
+      "description": "After the Rebels are overpowered by the Empire, Luke begins his Jedi training.",
+      "poster": null
+    },
+    {
+      "id": 9,
+      "filename": "The_Hitman's_Bodyguard_480P.mp4",
+      "title": "The Hitman's Bodyguard",
+      "year": 2017,
+      "genre": ["Action", "Comedy"],
+      "rating": 6.9,
+      "duration": 118,
+      "description": "A bodyguard must protect the life of a notorious hitman.",
+      "poster": null
+    },
+    {
+      "id": 10,
+      "filename": "Titanic_II_720P.mp4",
+      "title": "Titanic II",
+      "year": 2010,
+      "genre": ["Action", "Adventure", "Drama"],
+      "rating": 1.6,
+      "duration": 90,
+      "description": "A modern ship sets sail on the anniversary of the Titanic's voyage.",
+      "poster": null
+    }
+  ],
+  "tvShows": [
+    {
+      "id": 1,
+      "name": "Attack_on_Titan",
+      "title": "Attack on Titan",
+      "year": 2013,
+      "endYear": 2023,
+      "genre": ["Animation", "Action", "Drama"],
+      "rating": 9.1,
+      "description": "After his hometown is destroyed and his mother is killed, young Eren Jaeger vows to cleanse the earth of the giant humanoid Titans.",
+      "seasons": [
+        {
+          "season": 4,
+          "folder": "Season_04",
+          "episodes": 28,
+          "title": "The Final Season"
+        },
+        {
+          "season": 5,
+          "folder": "Season_05",
+          "episodes": 11,
+          "title": "The Final Season Part 3"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Black_Clover",
+      "title": "Black Clover",
+      "year": 2017,
+      "endYear": 2021,
+      "genre": ["Animation", "Action", "Adventure"],
+      "rating": 8.3,
+      "description": "Asta and Yuno were abandoned together at the same church and have been inseparable since.",
+      "seasons": [
+        {
+          "season": 1,
+          "folder": "Season_1",
+          "episodes": 170,
+          "title": "Season 1"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Jujutsu_Kaisen",
+      "title": "Jujutsu Kaisen",
+      "year": 2020,
+      "endYear": null,
+      "genre": ["Animation", "Action", "Fantasy"],
+      "rating": 8.6,
+      "description": "A boy swallows a cursed talisman and becomes host to a powerful Curse.",
+      "seasons": [
+        {
+          "season": 1,
+          "folder": "Season_01",
+          "episodes": 24,
+          "title": "Season 1"
+        },
+        {
+          "season": 3,
+          "folder": "Season_03",
+          "episodes": 21,
+          "title": "Culling Game Arc"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Percy_Jackson_and_the_Olympians",
+      "title": "Percy Jackson and the Olympians",
+      "year": 2023,
+      "endYear": null,
+      "genre": ["Action", "Adventure", "Family"],
+      "rating": 7.4,
+      "description": "Percy Jackson discovers he's a demigod, the son of Poseidon.",
+      "seasons": [
+        {
+          "season": 1,
+          "folder": "Season_1",
+          "episodes": 8,
+          "title": "The Lightning Thief"
+        },
+        {
+          "season": 2,
+          "folder": "Season_2",
+          "episodes": 8,
+          "title": "Sea of Monsters"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Stranger_Things",
+      "title": "Stranger Things",
+      "year": 2016,
+      "endYear": 2026,
+      "genre": ["Drama", "Fantasy", "Horror"],
+      "rating": 8.7,
+      "description": "When a young boy disappears, his mother and friends must confront terrifying supernatural forces.",
+      "seasons": [
+        {
+          "season": 5,
+          "folder": "Season_5",
+          "episodes": 8,
+          "title": "The Final Season"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Wonder_Man",
+      "title": "Wonder Man",
+      "year": 2025,
+      "endYear": null,
+      "genre": ["Action", "Adventure", "Comedy"],
+      "rating": 7.2,
+      "description": "Simon Williams gains ionic powers and becomes the superhero Wonder Man.",
+      "seasons": [
+        {
+          "season": 1,
+          "folder": "Season_01",
+          "episodes": 8,
+          "title": "Season 1"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Peaky_Blinders",
+      "title": "Peaky Blinders",
+      "year": 2013,
+      "endYear": 2022,
+      "genre": ["Crime", "Drama"],
+      "rating": 8.8,
+      "description": "A gangster family epic set in Birmingham, England.",
+      "seasons": [
+        {
+          "season": 1,
+          "folder": "S01",
+          "episodes": 6,
+          "title": "Season 1"
+        },
+        {
+          "season": 2,
+          "folder": "S02",
+          "episodes": 6,
+          "title": "Season 2"
+        },
+        {
+          "season": 3,
+          "folder": "S03",
+          "episodes": 6,
+          "title": "Season 3"
+        },
+        {
+          "season": 4,
+          "folder": "S04",
+          "episodes": 6,
+          "title": "Season 4"
+        },
+        {
+          "season": 5,
+          "folder": "S05",
+          "episodes": 6,
+          "title": "Season 5"
+        },
+        {
+          "season": 6,
+          "folder": "S06",
+          "episodes": 6,
+          "title": "Season 6"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "The_Boys",
+      "title": "The Boys",
+      "year": 2019,
+      "endYear": null,
+      "genre": ["Action", "Comedy", "Crime"],
+      "rating": 8.7,
+      "description": "A group of vigilantes set out to take down corrupt superheroes.",
+      "seasons": [
+        {
+          "season": 1,
+          "folder": "Season_1",
+          "episodes": 8,
+          "title": "Season 1"
+        },
+        {
+          "season": 4,
+          "folder": "Season_4",
+          "episodes": 8,
+          "title": "Season 4"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Moon_Knight",
+      "title": "Moon Knight",
+      "year": 2022,
+      "endYear": 2022,
+      "genre": ["Action", "Adventure", "Fantasy"],
+      "rating": 7.3,
+      "description": "Steven Grant discovers he has dissociative identity disorder and shares a body with mercenary Marc Spector.",
+      "seasons": [
+        {
+          "season": 1,
+          "folder": "Season_1",
+          "episodes": 6,
+          "title": "Season 1"
+        }
+      ]
+    }
+  ],
+  "genres": [
+    "Action",
+    "Adventure",
+    "Animation",
+    "Comedy",
+    "Crime",
+    "Drama",
+    "Family",
+    "Fantasy",
+    "Horror",
+    "Sci-Fi"
+  ]
+}

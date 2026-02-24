@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# User data (personal watch history, favorites, etc.)
+users.json
+
+# Environment variables
+.env
+.env.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+
+# Video files (too large for git)
+../*.mp4
+../*.mkv
+../*.avi
+
+# Thumbnails cache
+thumbnails/

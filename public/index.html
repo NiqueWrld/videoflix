@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VIDEOFLIX</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#e94560',
+            secondary: '#0f3460',
+            dark: '#1a1a2e',
+            darker: '#16213e',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .scrollbar-hide::-webkit-scrollbar { display: none; }
+    .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-neutral-900 min-h-screen text-white font-sans">
+  <div id="header-container"></div>
+
+  <main class="px-4 md:px-12 py-4">
+    <!-- Continue Watching Section -->
+    <section id="continue-watching-section" class="mb-8 hidden">
+      <h2 class="text-xl font-semibold mb-4 flex items-center gap-2">
+        <i class="fa-solid fa-clock-rotate-left text-red-500"></i> Continue Watching
+      </h2>
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 md:gap-4" id="continue-watching-grid"></div>
+    </section>
+
+    <!-- Categories Filter -->
+    <div class="mb-4 overflow-x-auto scrollbar-hide" id="categories-container">
+      <div class="flex gap-2 pb-2" id="categories">
+        <button class="category-btn bg-red-600 text-white px-4 py-1.5 rounded-full text-sm whitespace-nowrap transition-all" data-genre="all">
+          All
+        </button>
+      </div>
+    </div>
+    
+    <div class="mb-4 px-4 py-2 bg-neutral-800 rounded hidden text-sm" id="breadcrumb"></div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 md:gap-4" id="content">
+      <div class="text-center py-12 text-gray-400 col-span-full"><i class="fa-solid fa-spinner fa-spin text-2xl"></i></div>
+    </div>
+  </main>
+
+  <div id="player-container"></div>
+
+  <script src="components/Header.js"></script>
+  <script src="components/Player.js"></script>
+  <script>
+    const content = document.getElementById('content');
+    const breadcrumb = document.getElementById('breadcrumb');
+    const categories = document.getElementById('categories');
+    
+    let currentView = 'movies';
+    let currentShow = null;
+    let currentShowTitle = null;
+    let currentSeason = null;
+    let currentSeasonTitle = null;
+    let currentGenre = 'all';
+    let searchQuery = '';
+
+    // Initialize Header Component
+    const header = new Header(document.getElementById('header-container'), {
+      title: 'VIDEOFLIX',
+      tabs: [
+        { id: 'movies', label: 'Movies', active: true },
+        { id: 'tvshows', label: 'TV Shows', active: false }
+      ],
+      onTabChange: (tabId) => {
+        currentShow = null;
+        currentShowTitle = null;
+        currentSeason = null;
+        currentSeasonTitle = null;
+        currentGenre = 'all';
+        searchQuery = '';
+        header.clearSearch();
+        updateCategoryButtons();
+        if (tabId === 'movies') {
+          currentView = 'movies';
+          loadMovies();
+        } else {
+          currentView = 'tvshows';
+          loadTVShows();
+        }
+      },
+      onSearch: (query) => {
+        searchQuery = query;
+        if (currentView === 'movies') {
+          loadMovies();
+        } else if (currentView === 'tvshows' && !currentShow) {
+          loadTVShows();
+        }
+      }
+    });
+
+    // Load continue watching section
+    async function loadContinueWatching() {
+      const section = document.getElementById('continue-watching-section');
+      const grid = document.getElementById('continue-watching-grid');
+      
+      try {
+        const res = await fetch('/api/continue-watching');
+        const items = await res.json();
+        
+        if (items.length === 0) {
+          section.classList.add('hidden');
+          return;
+        }
+        
+        section.classList.remove('hidden');
+        
+        grid.innerHTML = items.map((item, i) => {
+          const progress = item.duration ? (item.currentTime / item.duration) * 100 : 0;
+          const title = item.title || formatName(item.path.split('/').pop());
+          return videoCardTemplate(
+            item.path,
+            title,
+            `playVideo('${item.path}', '${title.replace(/'/g, "\\'")}')`,
+            `cw-${i}`,
+            progress
+          );
+        }).join('');
+        
+        // Generate thumbnails
+        items.forEach((item, i) => {
+          const img = document.getElementById(`thumb-cw-${i}`);
+          const placeholder = document.getElementById(`placeholder-cw-${i}`);
+          if (img) {
+            img.onload = () => placeholder?.classList.add('hidden');
+            generateThumbnail(item.path, img);
+          }
+        });
+      } catch (err) {
+        console.error('Error loading continue watching:', err);
+        section.classList.add('hidden');
+      }
+    }
+
+    // Load and display categories
+    async function loadCategories() {
+      try {
+        const res = await fetch('/api/genres');
+        const genres = await res.json();
+        
+        const genreButtons = genres.map(genre => 
+          `<button class="category-btn bg-neutral-700 hover:bg-neutral-600 text-white px-4 py-1.5 rounded-full text-sm whitespace-nowrap transition-all" data-genre="${genre}">
+            ${genre}
+          </button>`
+        ).join('');
+        
+        categories.innerHTML = `
+          <button class="category-btn bg-red-600 text-white px-4 py-1.5 rounded-full text-sm whitespace-nowrap transition-all" data-genre="all">
+            All
+          </button>
+          ${genreButtons}
+        `;
+        
+        // Add click handlers
+        categories.querySelectorAll('.category-btn').forEach(btn => {
+          btn.addEventListener('click', () => selectCategory(btn.dataset.genre));
+        });
+      } catch (err) {
+        console.error('Error loading categories:', err);
+      }
+    }
+
+    function selectCategory(genre) {
+      currentGenre = genre;
+      updateCategoryButtons();
+      
+      if (currentView === 'movies') {
+        loadMovies();
+      } else {
+        loadTVShows();
+      }
+    }
+
+    function updateCategoryButtons() {
+      categories.querySelectorAll('.category-btn').forEach(btn => {
+        if (btn.dataset.genre === currentGenre) {
+          btn.classList.remove('bg-neutral-700', 'hover:bg-neutral-600');
+          btn.classList.add('bg-red-600');
+        } else {
+          btn.classList.remove('bg-red-600');
+          btn.classList.add('bg-neutral-700', 'hover:bg-neutral-600');
+        }
+      });
+    }
+
+    // Thumbnail cache with localStorage persistence
+    const CACHE_KEY = 'videoflix_thumbnails';
+    const CACHE_VERSION = 1;
+    
+    // Load cached thumbnails from localStorage
+    function loadThumbnailCache() {
+      try {
+        const stored = localStorage.getItem(CACHE_KEY);
+        if (stored) {
+          const data = JSON.parse(stored);
+          if (data.version === CACHE_VERSION) {
+            return new Map(Object.entries(data.thumbnails));
+          }
+        }
+      } catch (e) {
+        console.log('Cache load error, starting fresh');
+      }
+      return new Map();
+    }
+
+    // Save thumbnails to localStorage
+    function saveThumbnailCache() {
+      try {
+        const data = {
+          version: CACHE_VERSION,
+          thumbnails: Object.fromEntries(thumbnailCache)
+        };
+        localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+      } catch (e) {
+        // Storage full - clear old entries
+        if (e.name === 'QuotaExceededError') {
+          console.log('Cache full, clearing oldest entries');
+          const entries = Array.from(thumbnailCache.entries());
+          const halfSize = Math.floor(entries.length / 2);
+          thumbnailCache.clear();
+          entries.slice(halfSize).forEach(([k, v]) => thumbnailCache.set(k, v));
+          saveThumbnailCache();
+        }
+      }
+    }
+
+    const thumbnailCache = loadThumbnailCache();
+
+    // Generate thumbnail from video
+    function generateThumbnail(videoPath, imgElement) {
+      if (thumbnailCache.has(videoPath)) {
+        imgElement.src = thumbnailCache.get(videoPath);
+        return;
+      }
+
+      const video = document.createElement('video');
+      video.crossOrigin = 'anonymous';
+      video.preload = 'metadata';
+      video.muted = true;
+      video.src = '/' + encodeURI(videoPath);
+
+      video.addEventListener('loadeddata', () => {
+        // Seek to 10% of the video or 5 seconds, whichever is less
+        video.currentTime = Math.min(video.duration * 0.1, 5);
+      });
+
+      video.addEventListener('seeked', () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 320;
+        canvas.height = 180;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        
+        try {
+          const thumbnail = canvas.toDataURL('image/jpeg', 0.7);
+          thumbnailCache.set(videoPath, thumbnail);
+          imgElement.src = thumbnail;
+          saveThumbnailCache(); // Persist to localStorage
+        } catch (e) {
+          // CORS or other error - keep placeholder
+        }
+        video.remove();
+      });
+
+      video.addEventListener('error', () => {
+        video.remove();
+      });
+    }
+
+    function videoCardTemplate(videoPath, name, onclick, id, progress = null) {
+      const progressBar = progress !== null ? `
+        <div class="absolute bottom-0 left-0 right-0 h-1 bg-neutral-600">
+          <div class="h-full bg-red-600" style="width: ${Math.min(100, progress)}%"></div>
+        </div>
+      ` : '';
+      
+      return `
+        <div class="group cursor-pointer" onclick="${onclick}">
+          <div class="relative aspect-video bg-neutral-800 rounded overflow-hidden transition-transform duration-300 group-hover:scale-105 group-hover:z-10">
+            <img id="thumb-${id}" class="absolute inset-0 w-full h-full object-cover" src="" alt="${name}">
+            <div class="absolute inset-0 flex items-center justify-center text-4xl bg-neutral-800 thumb-placeholder" id="placeholder-${id}"><i class="fa-solid fa-film text-neutral-600"></i></div>
+            <div class="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center">
+              <span class="text-white text-4xl opacity-0 group-hover:opacity-100 transition-opacity"><i class="fa-solid fa-play"></i></span>
+            </div>
+            <div class="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/90 to-transparent">
+              <span class="text-white text-xs font-medium line-clamp-2">${name}</span>
+            </div>
+            ${progressBar}
+          </div>
+        </div>
+      `;
+    }
+
+    function cardTemplate(icon, name, onclick) {
+      return `
+        <div class="group cursor-pointer" onclick="${onclick}">
+          <div class="relative aspect-video bg-neutral-800 rounded overflow-hidden transition-transform duration-300 group-hover:scale-105 group-hover:z-10">
+            <div class="absolute inset-0 flex items-center justify-center text-5xl bg-gradient-to-br from-neutral-700 to-neutral-900">${icon}</div>
+            <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors"></div>
+            <div class="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+              <span class="text-white text-xs font-medium">${name}</span>
+            </div>
+          </div>
+          <h3 class="text-xs text-gray-300 mt-2 truncate group-hover:text-white transition-colors">${name}</h3>
+        </div>
+      `;
+    }
+
+    async function loadMovies() {
+      breadcrumb.classList.add('hidden');
+      loadContinueWatching(); // Show continue watching on main view
+      content.innerHTML = '<div class="text-center py-12 text-gray-400 col-span-full"><i class="fa-solid fa-spinner fa-spin text-2xl"></i> Loading movies...</div>';
+      
+      try {
+        const url = currentGenre === 'all' ? '/api/movies' : `/api/genres/${encodeURIComponent(currentGenre)}/movies`;
+        const res = await fetch(url);
+        let movies = await res.json();
+        
+        // Filter by search query
+        if (searchQuery) {
+          const query = searchQuery.toLowerCase();
+          movies = movies.filter(movie => {
+            const title = (movie.title || movie.filename).toLowerCase();
+            return title.includes(query);
+          });
+        }
+        
+        if (movies.length === 0) {
+          const filterInfo = searchQuery ? `matching "${searchQuery}"` : (currentGenre === 'all' ? '' : currentGenre);
+          content.innerHTML = `<div class="text-center py-12 text-gray-400 col-span-full"><i class="fa-solid fa-film-slash text-2xl mb-2"></i><br>No ${filterInfo} movies found</div>`;
+          return;
+        }
+
+        content.innerHTML = movies.map((movie, i) => {
+          const title = movie.title || formatName(movie.filename);
+          return videoCardTemplate(`Movies/${movie.filename}`, title, `playVideo('Movies/${movie.filename}', '${title.replace(/'/g, "\\'")}')`, `movie-${i}`);
+        }).join('');
+
+        // Generate thumbnails
+        movies.forEach((movie, i) => {
+          const img = document.getElementById(`thumb-movie-${i}`);
+          const placeholder = document.getElementById(`placeholder-movie-${i}`);
+          if (img) {
+            img.onload = () => placeholder?.classList.add('hidden');
+            generateThumbnail(`Movies/${movie.filename}`, img);
+          }
+        });
+      } catch (err) {
+        content.innerHTML = '<div class="text-center py-12 text-gray-400 col-span-full"><i class="fa-solid fa-triangle-exclamation text-red-500 text-2xl"></i><br>Error loading movies</div>';
+      }
+    }
+
+    async function loadTVShows() {
+      breadcrumb.classList.add('hidden');
+      loadContinueWatching(); // Show continue watching on main view
+      content.innerHTML = '<div class="text-center py-12 text-gray-400 col-span-full"><i class="fa-solid fa-spinner fa-spin text-2xl"></i> Loading TV shows...</div>';
+      
+      try {
+        const url = currentGenre === 'all' ? '/api/tv-shows' : `/api/genres/${encodeURIComponent(currentGenre)}/tv-shows`;
+        const res = await fetch(url);
+        let shows = await res.json();
+        
+        // Filter by search query
+        if (searchQuery) {
+          const query = searchQuery.toLowerCase();
+          shows = shows.filter(show => {
+            const title = (show.title || show.name).toLowerCase();
+            return title.includes(query);
+          });
+        }
+        
+        if (shows.length === 0) {
+          const filterInfo = searchQuery ? `matching "${searchQuery}"` : (currentGenre === 'all' ? '' : currentGenre);
+          content.innerHTML = `<div class="text-center py-12 text-gray-400 col-span-full"><i class="fa-solid fa-tv text-2xl mb-2"></i><br>No ${filterInfo} TV shows found</div>`;
+          return;
+        }
+
+        content.innerHTML = shows.map(show => {
+          const showName = show.name;
+          const showTitle = show.title || formatName(show.name);
+          return cardTemplate('<i class="fa-solid fa-tv"></i>', showTitle, `loadSeasons('${showName}', '${showTitle.replace(/'/g, "\\'")}')`)
+        }).join('');
+      } catch (err) {
+        content.innerHTML = '<div class="text-center py-12 text-gray-400 col-span-full"><i class="fa-solid fa-triangle-exclamation text-red-500 text-2xl"></i><br>Error loading TV shows</div>';
+      }
+    }
+
+    async function loadSeasons(show, showTitle) {
+      currentShow = show;
+      currentShowTitle = showTitle || formatName(show);
+      currentSeason = null;
+      currentSeasonTitle = null;
+      document.getElementById('continue-watching-section').classList.add('hidden');
+      updateBreadcrumb();
+      content.innerHTML = '<div class="text-center py-12 text-gray-400 col-span-full"><i class="fa-solid fa-spinner fa-spin text-2xl"></i> Loading seasons...</div>';
+      
+      try {
+        const res = await fetch(`/api/tv-shows/${encodeURIComponent(show)}`);
+        const seasons = await res.json();
+        
+        content.innerHTML = seasons.map(season => {
+          const folder = season.folder || season;
+          const title = season.title || formatName(folder);
+          return cardTemplate('<i class="fa-solid fa-folder"></i>', title, `loadEpisodes('${show}', '${folder}', '${title.replace(/'/g, "\\'")}')`);
+        }).join('');
+      } catch (err) {
+        content.innerHTML = '<div class="text-center py-12 text-gray-400 col-span-full"><i class="fa-solid fa-triangle-exclamation text-red-500 text-2xl"></i><br>Error loading seasons</div>';
+      }
+    }
+
+    async function loadEpisodes(show, season, seasonTitle) {
+      currentShow = show;
+      currentSeason = season;
+      currentSeasonTitle = seasonTitle || formatName(season);
+      updateBreadcrumb();
+      content.innerHTML = '<div class="text-center py-12 text-gray-400 col-span-full"><i class="fa-solid fa-spinner fa-spin text-2xl"></i> Loading episodes...</div>';
+      
+      try {
+        const res = await fetch(`/api/tv-shows/${encodeURIComponent(show)}/${encodeURIComponent(season)}`);
+        const episodes = await res.json();
+        
+        if (episodes.length === 0) {
+          content.innerHTML = '<div class="text-center py-12 text-gray-400 col-span-full"><i class="fa-solid fa-video-slash text-2xl mb-2"></i><br>No episodes found</div>';
+          return;
+        }
+
+        content.innerHTML = episodes.map((ep, i) => {
+          const epTitle = formatName(ep);
+          return videoCardTemplate(`TV_Shows/${show}/${season}/${ep}`, epTitle, `playVideo('TV_Shows/${show}/${season}/${ep}', '${epTitle.replace(/'/g, "\\'")}')`, `ep-${i}`);
+        }).join('');
+
+        // Generate thumbnails
+        episodes.forEach((ep, i) => {
+          const img = document.getElementById(`thumb-ep-${i}`);
+          const placeholder = document.getElementById(`placeholder-ep-${i}`);
+          if (img) {
+            img.onload = () => placeholder?.classList.add('hidden');
+            generateThumbnail(`TV_Shows/${show}/${season}/${ep}`, img);
+          }
+        });
+      } catch (err) {
+        content.innerHTML = '<div class="text-center py-12 text-gray-400 col-span-full"><i class="fa-solid fa-triangle-exclamation text-red-500 text-2xl"></i><br>Error loading episodes</div>';
+      }
+    }
+
+    function updateBreadcrumb() {
+      if (!currentShow) {
+        breadcrumb.classList.add('hidden');
+        return;
+      }
+      
+      breadcrumb.classList.remove('hidden');
+      const showTitleEscaped = (currentShowTitle || formatName(currentShow)).replace(/'/g, "\\'");
+      let html = `<span class="cursor-pointer text-red-500 hover:underline" onclick="loadTVShows()">TV Shows</span>`;
+      
+      if (currentShow) {
+        html += ` <span class="text-gray-600">/</span> <span class="cursor-pointer text-red-500 hover:underline" onclick="loadSeasons('${currentShow}', '${showTitleEscaped}')">${currentShowTitle || formatName(currentShow)}</span>`;
+      }
+      if (currentSeason) {
+        html += ` <span class="text-gray-600">/</span> <span class="text-white">${currentSeasonTitle || formatName(currentSeason)}</span>`;
+      }
+      
+      breadcrumb.innerHTML = html;
+    }
+
+    // Initialize Player Component
+    const player = new Player(document.getElementById('player-container'), {
+      onClose: () => {
+        // Refresh continue watching after video closes
+        setTimeout(loadContinueWatching, 500);
+      }
+    });
+
+    function playVideo(path, title) {
+      player.play(path, title || formatName(path.split('/').pop()));
+    }
+
+    function formatName(name) {
+      return name
+        .replace(/\.(mp4|avi|mkv)$/i, '')
+        .replace(/_/g, ' ')
+        .replace(/\[.*?\]/g, '')
+        .replace(/\d{3,4}P/i, '')
+        .trim();
+    }
+
+    // Initial load
+    loadContinueWatching();
+    loadCategories();
+    loadMovies();
+  </script>
+</body>
+</html>
